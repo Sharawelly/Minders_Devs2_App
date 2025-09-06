@@ -22,16 +22,13 @@ class MissedMedicineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(28, 8, 16, 8),
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: _getStatusColor(medicine.missedStatus).withOpacity(0.1),
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: _getStatusColorBack(medicine.missedStatus),
-            blurRadius: 0,
-            spreadRadius: 0,
-            offset: const Offset(-8, 0),
+            color: _getStatusColor(medicine.missedStatus),
+            offset: const Offset(-4, 0),
           ),
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -40,215 +37,210 @@ class MissedMedicineCard extends StatelessWidget {
           ),
         ],
       ),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _getStatusColor(medicine.missedStatus).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            if (!medicine.isTaken && !medicine.isSkipped) ...[
+              const SizedBox(height: 16),
+              _buildActionButtons(),
+            ],
+            if (medicine.isTaken) ...[
+              const SizedBox(height: 12),
+              _buildStatusBadge('Taken', Icons.check_circle, AppColors.success),
+            ],
+            if (medicine.isSkipped) ...[
+              const SizedBox(height: 12),
+              _buildStatusBadge(
+                'Skipped',
+                Icons.close_rounded,
+                AppColors.textSecondary,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildStatusIcon(),
+        const SizedBox(width: 16),
+        _buildMedicineInfo(),
+        _buildStatusLabel(),
+      ],
+    );
+  }
+
+  Widget _buildStatusIcon() {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: _getStatusColor(medicine.missedStatus),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(
+        _getStatusIconData(medicine.missedStatus),
+        color: Colors.white,
+        size: 20,
+      ),
+    );
+  }
+
+  Widget _buildMedicineInfo() {
+    return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(medicine.missedStatus),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  _getStatusIcon(medicine.missedStatus),
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      medicine.medicineName,
-                      style: AppTextStyles.heading3,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${medicine.dosage.toInt()}mg • ${medicine.quantityPerDose} ${_getMedicineTypeText(medicine.type)}${medicine.quantityPerDose > 1 ? 's' : ''}',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 14,
-                          color: _getStatusColor(medicine.missedStatus),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            'Missed at ${DateFormat('HH:mm').format(medicine.scheduledTime)} • ${_getOverdueDurationText(medicine.overdueDuration)} overdue',
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: _getStatusColor(medicine.missedStatus),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(
-                    medicine.missedStatus,
-                  ).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _getStatusText(medicine.missedStatus),
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: _getStatusColor(medicine.missedStatus),
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          Text(medicine.medicineName, style: AppTextStyles.heading3),
+          const SizedBox(height: 12),
+          Text(
+            '${medicine.dosage.toInt()}mg • ${medicine.quantityPerDose} ${_getMedicineTypeText(medicine.type)}${medicine.quantityPerDose > 1 ? 's' : ''}',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
+          const SizedBox(height: 8),
+          _buildMissedTimeInfo(),
+        ],
+      ),
+    );
+  }
 
-          if (!medicine.isTaken && !medicine.isSkipped) ...[
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onTakeNow,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _getStatusColor(medicine.missedStatus),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (medicine.missedStatus == MissedStatus.critical)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: Image.asset(
-                              AppAssets.pillTabletPng,
-                              width: 16,
-                              height: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        Text(
-                          'Take Now',
-                          style: AppTextStyles.labelMedium.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: onMarkSkipped,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.markSkippedBg,
-                      foregroundColor: AppColors.textSecondary,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'Mark Skipped',
-                      style: AppTextStyles.labelMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
+  Widget _buildMissedTimeInfo() {
+    return Row(
+      children: [
+        Icon(
+          Icons.access_time,
+          size: 14,
+          color: _getStatusColor(medicine.missedStatus),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            'Missed at ${DateFormat('HH:mm').format(medicine.scheduledTime)} • ${_getOverdueDurationText(medicine.overdueDuration)} overdue',
+            style: AppTextStyles.bodySmall.copyWith(
+              color: _getStatusColor(medicine.missedStatus),
             ),
-          ],
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+        ),
+      ],
+    );
+  }
 
-          if (medicine.isTaken) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.success.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.check_circle, size: 16, color: AppColors.success),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Taken',
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+  Widget _buildStatusLabel() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: _getStatusColor(medicine.missedStatus).withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        _getStatusText(medicine.missedStatus),
+        style: AppTextStyles.labelSmall.copyWith(
+          color: _getStatusColor(medicine.missedStatus),
+          fontWeight: FontWeight.w600,
+        ),
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+      ),
+    );
+  }
+
+  Widget _buildActionButtons() {
+    return Row(
+      children: [
+        Expanded(child: _buildTakeNowButton()),
+        const SizedBox(width: 12),
+        Expanded(child: _buildMarkSkippedButton()),
+      ],
+    );
+  }
+
+  Widget _buildTakeNowButton() {
+    return ElevatedButton(
+      onPressed: onTakeNow,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _getStatusColor(medicine.missedStatus),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (medicine.missedStatus == MissedStatus.critical)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Image.asset(
+                AppAssets.pillTabletPng,
+                width: 16,
+                height: 16,
+                color: Colors.white,
               ),
             ),
-          ],
-
-          if (medicine.isSkipped) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.textSecondary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Skipped',
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+          Text(
+            'Take Now',
+            style: AppTextStyles.labelMedium.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMarkSkippedButton() {
+    return ElevatedButton(
+      onPressed: onMarkSkipped,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.markSkippedBg,
+        foregroundColor: AppColors.textSecondary,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        elevation: 0,
+      ),
+      child: Text(
+        'Mark Skipped',
+        style: AppTextStyles.labelMedium.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String text, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: AppTextStyles.labelMedium.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -267,19 +259,6 @@ class MissedMedicineCard extends StatelessWidget {
     }
   }
 
-  Color _getStatusColorBack(MissedStatus status) {
-    switch (status) {
-      case MissedStatus.critical:
-        return const Color(0xFFfef2f2);
-      case MissedStatus.overdue:
-        return const Color(0xFFfef6ed);
-      case MissedStatus.delayed:
-        return const Color(0xFFfefbe8);
-      case MissedStatus.reminder:
-        return const Color(0XFFc7e7f2);
-    }
-  }
-
   String _getStatusText(MissedStatus status) {
     switch (status) {
       case MissedStatus.critical:
@@ -293,10 +272,9 @@ class MissedMedicineCard extends StatelessWidget {
     }
   }
 
-  IconData _getStatusIcon(MissedStatus status) {
+  IconData _getStatusIconData(MissedStatus status) {
     switch (status) {
       case MissedStatus.critical:
-        return Icons.priority_high;
       case MissedStatus.overdue:
         return Icons.priority_high;
       case MissedStatus.delayed:
@@ -324,10 +302,10 @@ class MissedMedicineCard extends StatelessWidget {
   String _getOverdueDurationText(Duration duration) {
     if (duration.inDays > 0) {
       return '${duration.inDays} day${duration.inDays > 1 ? 's' : ''}';
-    } else if (duration.inHours > 0) {
-      return '${duration.inHours} hour${duration.inHours > 1 ? 's' : ''}';
-    } else {
-      return '${duration.inMinutes} minute${duration.inMinutes > 1 ? 's' : ''}';
     }
+    if (duration.inHours > 0) {
+      return '${duration.inHours} hour${duration.inHours > 1 ? 's' : ''}';
+    }
+    return '${duration.inMinutes} minute${duration.inMinutes > 1 ? 's' : ''}';
   }
 }
